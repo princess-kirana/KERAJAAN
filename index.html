@@ -5,9 +5,11 @@ button{font:12px Georgia,serif;background:#6b2414;color:#ffe9ae;border:1px solid
 #msg{position:absolute;top:76px;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 3px #000;font-size:14px;padding:0 8px}
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:#140a06 center/cover;text-align:center;padding:16px}#menu img{width:min(46vw,190px);border-radius:12px}#menu button{width:230px}canvas{width:100%;height:100%}button{background:linear-gradient(#8a3018,#4a1609);box-shadow:inset 0 0 0 1px #0008,0 2px 3px #0008;text-align:center}button img{display:block;height:38px;max-width:64px;margin:auto;object-fit:contain}.p{background:linear-gradient(#3b1d0ff2,#1f0e07f2)}#top b img{width:22px;vertical-align:middle}#menu{overflow:auto;justify-content:safe center}@media(max-height:520px){#menu img{width:90px}#menu{gap:5px}}#menu{gap:5px}#menu img{width:90px}#menu button{min-height:34px}.p button{border-radius:10px;border:1px solid #e8b04a}.p{text-shadow:0 1px 2px #000}
 #bot{display:none!important}body.open #bot{display:flex!important;max-height:45%}
-#side{position:absolute;left:6px;top:32%;display:flex;flex-direction:column;gap:8px}#side button{min-width:86px;min-height:40px;width:auto}
+#side{position:absolute;left:6px;top:17%;display:flex;flex-direction:column;gap:5px}#side button{min-width:86px;min-height:40px;width:auto}
 #gal{position:absolute;inset:0;z-index:50;overflow:auto;background:#1b0d07;color:#f6e3b4;padding:14px;touch-action:pan-y}#gal[hidden]{display:none}#gal .x{position:sticky;top:0;float:right;z-index:2}
 #gal .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}#gal article{background:#3a1c0e;border:1px solid #e8b04a;border-radius:10px;padding:8px}#gal canvas{position:static!important;display:block;width:100%!important;height:150px!important;object-fit:contain;touch-action:pan-y}#gal article p{font-size:13px;margin:4px 0}
+#aksi{position:absolute;left:0;right:0;bottom:6px;display:flex;gap:6px;justify-content:safe center;overflow-x:auto;padding:0 6px}body.open #aksi{display:none}
+#aksi button{flex:none;min-width:64px;width:auto;border:1px solid #e8b04a;border-radius:12px;color:#f6e3b4;font-size:12px;padding:5px}#aksi img{display:block;height:34px;margin:auto}#aksi i{display:block;font-size:28px;line-height:34px;font-style:normal}
 </style>
 <canvas id="c"></canvas><div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#ffd06010 45%,#1a060080 100%)"></div><div class="p" id="top"></div><div id="msg"></div><div class="p" id="bot"></div><div id="menu"></div>
 <script>
@@ -44,7 +46,7 @@ function path(u,tx,ty){const s=Math.round(u.x)+Math.round(u.y)*N,prev=new Int32A
 const afford=c=>c.every((v,i)=>S.res[i]>=v),pay=c=>c.forEach((v,i)=>S.res[i]-=v),cost=c=>c.map((v,i)=>v?v+' '+R[i]:'').filter(x=>x).join(', ');
 const popMax=()=>S.b.filter(b=>!b.t&&b.done).reduce((s,b)=>s+(b.k=='keraton'?10:b.k=='rumah'?5:0),0),pop=()=>S.u.filter(u=>!u.t).length+S.b.filter(b=>!b.t).reduce((s,b)=>s+b.q.length,0);
 // semua perintah pemain lewat satu fungsi (titik sambung multiplayer kelak)
-function order(ids,tg,x,y){for(const u of S.u)if(ids.includes(u.id)){u.tg=tg?tg.id:0;u.to=tg?null:[x,y];u.path=[];u.rp=0}snd(440)}
+function order(ids,tg,x,y){for(const u of S.u)if(ids.includes(u.id)){u.tg=tg?tg.id:0;u.to=tg?null:[x,y];u.path=[];u.rp=0;delete u.hold}snd(440)}
 function go(u,x,y,dt){u.rp-=dt;if(!(u.rp>0)||!u.path.length&&u.rp<2.2){u.path=path(u,x,y);u.rp=2.5;const a=u.path[0],b=u.path[1];if(b&&(a[0]-u.x)*(b[0]-a[0])+(a[1]-u.y)*(b[1]-a[1])<0)u.path.shift()}const p=u.path[0];if(!p)return;const dx=p[0]-u.x,dy=p[1]-u.y,d=Math.hypot(dx,dy),s=U[u.k][4]*dt;const n=u.path[Math.min(3,u.path.length-1)],h=(n[0]-u.x)-(n[1]-u.y);if(Math.abs(h)>.3)u.face=h>0?1:-1;u.anim+=dt*8;if(d<=s){u.x=p[0];u.y=p[1];u.path.shift()}else{u.x+=dx/d*s;u.y+=dy/d*s}}
 function hit(a,t,d){if(a.k=='ketapel'&&B[t.k])d*=3;t.hp-=d*(t.t==0?1-S.arm*.12:1);fx.push({a:mid(a),b:mid(t),l:.25,r:a.k.includes('pan')||!U[a.k]});if(t.t==0&&S.time-(S.al||0)>12){S.al=S.time;say('⚠ Majapahit diserang!')}snd(a.k.includes('pan')?700:160,.04)}
 const nearFoe=(e,r)=>{let best,d=r;for(const f of S.u.concat(S.b))if(f.t!=e.t&&f.hp>0){const v=dist(e,f);if(v<d){d=v;best=f}}return best};
@@ -55,7 +57,7 @@ function update(dt){if(S.over)return;S.time+=dt;if(!(S.rv>0)){S.rv=.3;reveal()}S
  for(const a of S.u)for(const b of S.u){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(a!=b&&d<.55&&!a.path.length){const p=d?dt*.8/d:0,x=a.x+(d?dx*p:dt*(a.id>b.id?1:-1)),y=a.y+dy*p;if(!blocked(Math.round(x),Math.round(y))){a.x=x;a.y=y}}}
  for(const u of S.u)if(u.hp<=0)dead.push({k:u.k,x:u.x,y:u.y,f:u.face,l:3});
  for(const u of S.u){const s=U[u.k];u.cd-=dt;u.act=0;let t=u.tg&&get(u.tg);if(u.tg&&!t){u.tg=0;if(u.job){t=S.n.filter(n=>n.k==u.job).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(t)u.tg=t.id}}
-  if(!t&&!u.to&&u.k!='petani'){t=nearFoe(u,u.t?7:6);if(t)u.tg=t.id}
+  if(!t&&!u.to&&u.k!='petani'){t=nearFoe(u,u.t?7:u.hold?3.5:6);if(t)u.tg=t.id}
   if(t){const work=u.k=='petani'&&(t.n||t.k=='sawah'&&!t.t&&t.done),build=u.k=='petani'&&t.t==0&&!t.n&&(!t.done||t.hp<B[t.k][1]);
    if(!work&&!build&&t.t==u.t){u.tg=0;continue}
    if(dist(u,t)>(work||build?1.3:s[3]+.3)){const m=mid(t);go(u,m.x,m.y,dt);if(!u.path.length&&!work&&!build){const w=S.b.find(b=>b.k=='benteng'&&b.t!=u.t&&dist(u,b)<1.8);if(w)u.tg=w.id}}
@@ -63,7 +65,7 @@ function update(dt){if(S.over)return;S.time+=dt;if(!(S.rv>0)){S.rv=.3;reveal()}S
     if(work){const i=t.k=='pohon'?1:t.k=='emas'?2:t.k=='batu'?3:0,v=dt*1.1*(1+S.eco*.3);S.res[i]+=v;u.job=t.n?t.k:'';if(t.n&&(t.q-=v)<=0)S.n=S.n.filter(n=>n!=t)}
     else if(build){const m=B[t.k][1];t.hp=Math.min(m,t.hp+m*dt/12);if(t.hp>=m&&!t.done){t.done=1;say(B[t.k][0]+' selesai');snd(880,.2);if(t.k=='sawah')u.tg=t.id;else u.tg=0}}
     else if(u.cd<=0){u.cd=1;hit(u,t,s[2]*(u.t?1:1+S.atk*.2))}}}
-  else if(u.to){go(u,u.to[0],u.to[1],dt);if(Math.hypot(u.x-u.to[0],u.y-u.to[1])<1||!u.path.length)u.to=null}}
+  else if(u.to){go(u,u.to[0],u.to[1],dt);if(Math.hypot(u.x-u.to[0],u.y-u.to[1])<1||!u.path.length)u.to=null}else if(u.hold&&Math.hypot(u.x-u.hold[0],u.y-u.hold[1])>1.2)go(u,u.hold[0],u.hold[1],dt)}
  for(const b of S.b){b.cd-=dt;if(!b.done)continue;
   if((b.k=='menara'||b.k=='keraton'||b.k=='mpusat')&&b.cd<=0){const f=nearFoe(b,5.5);if(f){b.cd=1.2;hit(b,f,b.k=='menara'?12:8)}}
   if(b.q.length&&(b.bt=(b.bt||0)+dt)>=(b.q[0]=='gajah'?20:9)){b.bt=0;const k=b.q.shift();let x=b.x,y=b.y+size(b);while(blocked(x,y)&&x<N-1)x++;addU(k,x,Math.min(y,N-1),b.t);if(k!='petani')S.trained++;snd(600,.15)}}
@@ -118,6 +120,7 @@ function draw(){T=performance.now()/1000;const sea=g.createLinearGradient(0,0,0,
  for(const b of S.b)if(b.done&&['keraton','rumah','besi','mbarak'].includes(b.k)&&seen(b)){const m=mid(b),[x,y]=scr(m.x,m.y);for(let i=0;i<4;i++){const q=(T*.25+i/4)%1;g.fillStyle=`rgba(225,220,210,${.3*(1-q)})`;g.beginPath();g.arc(x+(10+q*26)*z,y-(size(b)*28+q*60)*z,(4+q*10)*z,0,7);g.fill()}}
  for(const f of fx){const p=scr(f.a.x,f.a.y),q=scr(f.b.x,f.b.y),k=1-f.l*4;if(f.r&&I.panah.width){g.save();g.translate(p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k-22*z);g.rotate(Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI);g.drawImage(I.panah,-13*z,-3*z,26*z,7*z);g.restore()}else if(!f.r){g.fillStyle='#fff6';g.beginPath();g.arc(q[0],q[1]-18*z,(2+k*6)*z,0,7);g.fill()}}
  for(const f of ex){const[x,y]=scr(f.x,f.y);strip('boom',Math.min(3,(.8-f.l)*5|0),4,x,y+20*z,110*z)}
+ for(let i=0;i<16;i++){const x=(i*233+T*(18+i%4*6))%(W+40)-20,y=(i*151+T*(12+i%3*5))%(H+40)-20;g.fillStyle=i%3?'#b9d65aaa':'#f2b33daa';g.beginPath();g.ellipse(x+Math.sin(T*2+i)*9,y,4,2,T*2+i,0,7);g.fill()}
  for(let i=0;i<5;i++){const x=(i*431+T*14)%(W+500)-250,y=(i*277)%H;g.drawImage(puff,x-210,y-210,420,420)}
  g.strokeStyle='#1b1b1b';g.lineWidth=1.5;for(let i=0;i<5;i++){const x=(T*38+i*23)%(W+200)-100,y=80+i*11+Math.sin(T+i)*14,a=Math.sin(T*9+i)*4;g.beginPath();g.moveTo(x-6,y-a);g.lineTo(x,y);g.lineTo(x+6,y-a);g.stroke()}
  if(S.fog){g.save();g.translate(...scr(-.5,-.5));g.scale(z,z);g.transform(32,16,-32,16,0,0);g.drawImage(fc,0,0);g.restore()}
@@ -207,5 +210,23 @@ const DATA=[['Tokoh'],
 ['menara','Menara Jaga','Bangunan pertahanan dalam permainan untuk mengawasi musuh.']];
 function gal(on){if(on){was=paused;paused=1;if(!gbox.innerHTML){mk2('button',{textContent:'✕ Tutup',className:'x',onclick:()=>gal(false)},gbox);mk2('h2',{textContent:'Galeri Kerajaan Majapahit'},gbox);mk2('p',{textContent:'Didirikan Raden Wijaya pada 1293. Puncak kejayaan pada masa Hayam Wuruk (1350–1389) bersama Mahapatih Gajah Mada, yang terkenal dengan Sumpah Palapa. Kitab Nagarakretagama karya Mpu Prapanca (1365) menjadi sumber penting. Gambar adalah ilustrasi permainan, bukan rekonstruksi sejarah.'},gbox);
 let grid;for(const[k,n,d,fr]of DATA){if(!n){mk2('h3',{textContent:k},gbox);grid=mk2('div',{className:'grid'},gbox);continue}const card=mk2('article',{},grid),cv2=mk2('canvas',{width:300,height:260},card),im=new Image;im.onload=()=>{const w=im.width/(fr||1),s=Math.min(300/w,260/im.height);cv2.getContext('2d').drawImage(im,0,0,w,im.height,(300-w*s)/2,(260-im.height*s)/2,w*s,im.height*s)};im.src=A[k];mk2('b',{textContent:n},card);mk2('p',{textContent:d},card)}}gbox.hidden=false}else{gbox.hidden=true;paused=was}}
+const KKVER='__VER__';for(const k in HT)HT[k]*=1.15;
+const kkBar=document.body.appendChild(Object.assign(document.createElement('div'),{id:'aksi'}));
+const kkNear=(u,list)=>list.sort((a,b)=>dist(u,a)-dist(u,b))[0];
+const kkMine=()=>S?S.u.filter(u=>sel.includes(u.id)&&!u.t):[];
+function kkHarvest(kind){let ok=0;for(const u of kkMine())if(u.k=='petani'){const t=kkNear(u,kind=='sawah'?S.b.filter(b=>b.k=='sawah'&&!b.t&&b.done):S.n.filter(n=>n.k==kind));if(t){delete u.hold;u.job=t.n?kind:'';order([u.id],t);ok++}}say(ok?'Petani mulai memanen':kind=='sawah'?'Bangun Sawah dulu':'Sumbernya sudah habis')}
+function kkFight(){let ok=0;const foes=S.u.filter(e=>e.t&&seen(e)),forts=S.b.filter(e=>e.t&&seen(e));for(const u of kkMine()){const t=kkNear(u,(foes.length?foes:forts).slice());if(t){delete u.hold;u.job='';order([u.id],t);ok++}}say(ok?'Serang!':'Musuh belum terlihat. Jelajahi peta dulu')}
+function kkHold(){for(const u of kkMine()){u.tg=0;u.to=null;u.path=[];u.job='';u.hold=[u.x,u.y]}say('Bertahan di tempat')}
+function kkStop(){for(const u of kkMine()){u.tg=0;u.to=null;u.path=[];u.job='';delete u.hold}say('Berhenti')}
+let kkSig='';setInterval(()=>{const m=kkMine(),farm=m.some(u=>u.k=='petani'),sig=m.length?m[0].k+m.length+farm:'';if(sig==kkSig)return;kkSig=sig;kkBar.innerHTML='';if(!sig)return;
+const b=(icon,text,f)=>{const e=document.createElement('button');e.innerHTML=(A[icon]?`<img src="${A[icon]}" alt="">`:`<i>${icon}</i>`)+text;e.onclick=()=>{f();snd(520)};kkBar.append(e)};
+b('i_'+m[0].k,U[m[0].k][0]+(m.length>1?' ×'+m.length:''),()=>focus(m[0].x,m[0].y));b('⚔️','Bertarung',kkFight);b('🛡️','Bertahan',kkHold);
+if(farm){b('r_pangan','Panen',()=>kkHarvest('sawah'));b('r_kayu','Kayu',()=>kkHarvest('pohon'));b('r_emas','Emas',()=>kkHarvest('emas'));b('r_batu','Batu',()=>kkHarvest('batu'));b('🔨','Bangun',()=>{sel=[m[0].id];document.body.classList.add('open');hud()})}
+b('✋','Berhenti',kkStop);b('✖','Tutup',()=>{sel=[]})},200);
+async function kkUpdate(){const page='https://github.com/princess-kirana/KERAJAAN/releases/latest';try{const r=await fetch('https://api.github.com/repos/princess-kirana/KERAJAAN/releases/latest');if(!r.ok)throw 0;const j=await r.json(),n=+String(j.tag_name).replace(/\D/g,''),now=+KKVER||0;
+if(now&&n<=now)return alert('Aplikasi sudah versi terbaru (v1.'+now+').');const apk=(j.assets||[]).find(a=>a.name.endsWith('.apk'));
+if(confirm('Versi terbaru: v1.'+n+'. Unduh sekarang? Pasang menimpa aplikasi lama, jangan dihapus dulu.'))location.href=apk?apk.browser_download_url:page}catch(e){if(confirm('Tidak bisa memeriksa versi. Cek internet. Buka halaman unduhan?'))location.href=page}}
+const kkBtn=p=>p.appendChild(Object.assign(document.createElement('button'),{textContent:'⟳ Perbarui',className:'kkup',onclick:kkUpdate}));
+kkBtn($('side'));new MutationObserver(()=>{if(!$('menu').querySelector('.kkup'))kkBtn($('menu'))}).observe($('menu'),{childList:true});
 menu();requestAnimationFrame(loop);
 </script></html>
